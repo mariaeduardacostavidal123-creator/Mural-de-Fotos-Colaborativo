@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Mural de Memórias — Galeria Colaborativa do Evento</title>
+  <meta name="description" content="Mural de fotos colaborativo interativo para convidados compartilharem momentos especiais em tempo real.">
+  <meta name="theme-color" content="#FAF7F2">
+
+  <!-- Tipografia Editorial -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Favicon minimalista dourado em SVG inline -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FAF7F2'/%3E%3Crect x='6' y='6' width='52' height='52' rx='12' fill='none' stroke='%23B68D40' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='34' r='11' fill='none' stroke='%23B68D40' stroke-width='2.5'/%3E%3Cpath d='M22 21h20l3 5h5a4 4 0 0 1 4 4v15a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4V30a4 4 0 0 1 4-4h5l3-5z' fill='none' stroke='%2326211D' stroke-width='2.2'/%3E%3C/svg%3E">
+
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-theme="champagne">
+  <!-- Barra de navegação superior minimalista -->
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand" aria-label="Voltar ao topo">
+        <span class="brand-monogram" aria-hidden="true">✦</span>
+        <span class="brand-name" id="topbar-title">Nosso Grande Dia</span>
+      </a>
+
+      <div class="topbar-actions">
+        <button type="button" class="icon-btn" id="btn-slideshow-top" title="Abrir Modo Telão (Slideshow ao vivo)" aria-label="Modo Telão">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/><polygon points="10 8 15 10.5 10 13 10 8" fill="currentColor" stroke="none"/></svg>
+          <span class="btn-label-desktop">Modo Telão</span>
+        </button>
+
+        <button type="button" class="icon-btn" id="btn-organizer" title="Painel do Organizador" aria-label="Painel do Organizador">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span class="btn-label-desktop">Organizador</span>
+        </button>
+
+        <button type="button" class="btn btn-primary btn-sm" id="btn-upload-top">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          <span>Enviar Foto</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Editorial do Evento -->
+  <section class="hero" id="top">
+    <div class="hero-ornament" aria-hidden="true">
+      <svg width="180" height="28" viewBox="0 0 180 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M10 14H66" stroke="currentColor" stroke-width="0.9" stroke-opacity="0.45"/>
+        <path d="M114 14H170" stroke="currentColor" stroke-width="0.9" stroke-opacity="0.45"/>
+        <path d="M90 3L94.5 10.5L102 14L94.5 17.5L90 25L85.5 17.5L78 14L85.5 10.5L90 3Z" stroke="currentColor" stroke-width="1" fill="none"/>
+        <circle cx="90" cy="14" r="2.2" fill="currentColor"/>
+      </svg>
+    </div>
+
+    <p class="hero-subtitle" id="hero-subtitle">Mural de Memórias</p>
+    <h1 class="hero-title" id="hero-title">Nosso Grande Dia</h1>
+
+    <div class="hero-meta">
+      <span class="meta-item" id="hero-date">10 de Dezembro de 2026</span>
+      <span class="meta-dot" aria-hidden="true">•</span>
+      <span class="meta-item" id="hero-location">Celebre e eternize cada instante conosco</span>
+    </div>
+
+    <p class="hero-welcome" id="hero-welcome">
+      Capture sorrisos, abraços e momentos inesquecíveis. Cada foto enviada por você entra instantaneamente no nosso álbum colaborativo.
+    </p>
+
+    <div class="hero-cta">
+      <button type="button" class="btn btn-primary btn-lg" id="btn-upload-hero">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        <span>Publicar Foto no Mural</span>
+      </button>
+
+      <button type="button" class="btn btn-outline btn-lg" id="btn-slideshow-hero">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/><polygon points="10 8 15 10.5 10 13 10 8" fill="currentColor" stroke="none"/></svg>
+        <span>Modo Telão ao Vivo</span>
+      </button>
+    </div>
+
+    <!-- Barra de status e estatísticas -->
+    <div class="hero-stats" aria-live="polite">
+      <div class="stat-pill">
+        <strong id="stat-photos">0</strong>
+        <span>fotos compartilhadas</span>
+      </div>
+      <div class="stat-pill">
+        <strong id="stat-guests">0</strong>
+        <span>convidados</span>
+      </div>
+      <div class="stat-pill stat-auth" id="stat-auth-badge">
+        <span class="status-dot" id="auth-status-dot"></span>
+        <span id="auth-status-text">Modo visualização</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Banner de Moderação (visível apenas quando o organizador ativa) -->
+  <div class="moderator-banner hidden" id="moderator-banner">
+    <div class="moderator-banner-inner">
+      <span>🛡️ <strong>Modo Moderador Ativo</strong> — você pode remover fotos diretamente nos cartões da galeria.</span>
+      <button type="button" class="btn btn-sm btn-ghost-light" id="btn-exit-moderator">Sair da moderação</button>
+    </div>
+  </div>
+
+  <!-- Barra de Filtros e Controles da Galeria -->
+  <section class="controls-bar" aria-label="Filtros da galeria">
+    <div class="controls-inner">
+      <div class="category-pills" id="category-pills" role="tablist" aria-label="Filtrar por momento">
+        <!-- Renderizado dinamicamente via JS -->
+      </div>
+
+      <div class="controls-right">
+        <div class="search-wrap">
+          <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" id="search-input" class="search-input" placeholder="Buscar nome ou mensagem..." aria-label="Buscar por nome ou mensagem">
+        </div>
+
+        <div class="control-group">
+          <button type="button" class="ctrl-btn" id="btn-sort" title="Alternar ordenação">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M7 12h10M11 18h2"/></svg>
+            <span id="sort-label">Recentes</span>
+          </button>
+
+          <button type="button" class="ctrl-btn" id="btn-layout" title="Alternar estilo Mosaico / Polaroid">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+            <span id="layout-label">Mosaico</span>
+          </button>
+
+          <button type="button" class="ctrl-btn icon-only" id="btn-refresh" title="Atualizar mural agora" aria-label="Atualizar mural">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Galeria Principal -->
+  <main class="gallery-container">
+    <!-- Alerta de conexão/limite (quando necessário) -->
+    <div class="notice-bar hidden" id="gallery-notice" role="status"></div>
+
+    <!-- Skeletons de carregamento -->
+    <div class="gallery-grid" id="gallery-skeleton" aria-hidden="true">
+      <div class="skeleton-card" style="height: 280px"></div>
+      <div class="skeleton-card" style="height: 360px"></div>
+      <div class="skeleton-card" style="height: 240px"></div>
+      <div class="skeleton-card" style="height: 320px"></div>
+      <div class="skeleton-card" style="height: 290px"></div>
+      <div class="skeleton-card" style="height: 340px"></div>
+    </div>
+
+    <!-- Grade de fotos -->
+    <div class="gallery-grid hidden" id="gallery-grid" data-layout="masonry"></div>
+
+    <!-- Estado Vazio -->
+    <div class="empty-state hidden" id="empty-state">
+      <div class="empty-icon" aria-hidden="true">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      </div>
+      <h2 class="empty-title" id="empty-title">O álbum está pronto para as primeiras memórias</h2>
+      <p class="empty-desc" id="empty-desc">Seja o primeiro convidado a eternizar um sorriso neste evento especial.</p>
+      <div class="empty-actions">
+        <button type="button" class="btn btn-primary" id="btn-upload-empty">Enviar primeira foto</button>
+        <button type="button" class="btn btn-outline" id="btn-setup-empty">Configurar como Organizador</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Botão Flutuante Mobile -->
+  <button type="button" class="fab-upload" id="btn-upload-fab" aria-label="Publicar foto">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+  </button>
+
+  <!-- Rodapé -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <p class="footer-title" id="footer-title">Nosso Grande Dia</p>
+      <p class="footer-sub">Mural de Fotos Colaborativo • Salvo diretamente no repositório do evento</p>
+      <p class="footer-sync" id="footer-sync">Atualização automática ativa</p>
+    </div>
+  </footer>
+
+  <!-- ====================================================================== -->
+  <!-- MODAL 1: ENVIAR FOTO (CONVIDADO) -->
+  <!-- ====================================================================== -->
+  <div class="modal-backdrop hidden" id="modal-upload" role="dialog" aria-modal="true" aria-labelledby="upload-modal-title">
+    <div class="modal-card modal-upload-card">
+      <div class="modal-header">
+        <div>
+          <p class="modal-kicker">Compartilhar Momento</p>
+          <h2 class="modal-title" id="upload-modal-title">Publicar Foto no Mural</h2>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="modal-upload" aria-label="Fechar">✕</button>
+      </div>
+
+      <!-- Etapa A: Desbloqueio por PIN (quando convidado ainda não tem chave salva) -->
+      <div class="modal-body hidden" id="upload-pin-gate">
+        <div class="pin-box">
+          <div class="pin-icon">🔐</div>
+          <h3>Digite o PIN do Evento</h3>
+          <p id="pin-gate-desc">Para publicar fotos no mural, digite a senha do evento ou escaneie o QR Code na sua mesa.</p>
+
+          <form id="form-pin-unlock" class="pin-form">
+            <input type="password" id="input-event-pin" class="input input-pin" placeholder="PIN do evento" autocomplete="off" required>
+            <button type="submit" class="btn btn-primary btn-block" id="btn-unlock-pin">Desbloquear envio</button>
+          </form>
+          <p class="field-error hidden" id="pin-error"></p>
+
+          <div class="pin-footer-links">
+            <button type="button" class="link-btn" id="btn-open-organizer-from-pin">Sou organizador — configurar acesso</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Etapa B: Sem acesso configurado ainda -->
+      <div class="modal-body hidden" id="upload-no-auth">
+        <div class="pin-box">
+          <div class="pin-icon">✨</div>
+          <h3>Acesso de envio ainda não ativado</h3>
+          <p>Se você é <strong>convidado</strong>, escaneie o <strong>QR Code do evento</strong> nas mesas para liberar a câmera automaticamente.</p>
+          <p class="muted-small">Se você é o <strong>organizador</strong>, conecte seu Token do GitHub no painel para gerar o QR Code e o PIN dos convidados.</p>
+          <button type="button" class="btn btn-primary" id="btn-open-organizer-from-noauth">Abrir Painel do Organizador</button>
+        </div>
+      </div>
+
+      <!-- Etapa C: Formulário de envio de foto -->
+      <form class="modal-body hidden" id="form-upload">
+        <!-- Área de seleção / câmera -->
+        <div class="dropzone" id="upload-dropzone">
+          <input type="file" id="input-photo-file" accept="image/*" class="sr-only">
+          <div class="dropzone-placeholder" id="dropzone-placeholder">
+            <div class="dropzone-icon">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            </div>
+            <p class="dropzone-title">Toque para fotografar ou escolher da galeria</p>
+            <p class="dropzone-hint">Arraste uma imagem aqui • Otimizada automaticamente para envio rápido</p>
+          </div>
+
+          <div class="dropzone-preview hidden" id="dropzone-preview">
+            <img id="preview-image" alt="Pré-visualização da foto selecionada">
+            <div class="preview-meta">
+              <span id="preview-info">Pronta para envio</span>
+              <button type="button" class="btn btn-xs btn-ghost-light" id="btn-change-photo">Trocar foto</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="input-guest-name">Seu nome *</label>
+            <input type="text" id="input-guest-name" class="input" placeholder="Ex.: Maria & João" maxlength="60" required>
+          </div>
+
+          <div class="form-group">
+            <label for="input-category">Momento</label>
+            <select id="input-category" class="input"></select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="label-row">
+            <label for="input-message">Mensagem ou dedicatória <span class="optional">(opcional)</span></label>
+            <span class="char-count" id="char-count">0 / 220</span>
+          </div>
+          <textarea id="input-message" class="input textarea" rows="3" maxlength="220" placeholder="Deixe uma mensagem carinhosa para ficar guardada junto com esta foto..."></textarea>
+        </div>
+
+        <!-- Progresso do upload -->
+        <div class="upload-progress hidden" id="upload-progress">
+          <div class="progress-track">
+            <div class="progress-bar" id="upload-progress-bar"></div>
+          </div>
+          <p class="progress-label" id="upload-progress-label">Preparando foto...</p>
+        </div>
+
+        <p class="field-error hidden" id="upload-error"></p>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="modal-upload">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="btn-submit-photo" disabled>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            <span>Publicar no Mural</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- MODAL 2: LIGHTBOX EM TELA CHEIA -->
+  <!-- ====================================================================== -->
+  <div class="lightbox hidden" id="lightbox" role="dialog" aria-modal="true" aria-label="Visualizar foto em tela cheia">
+    <div class="lightbox-backdrop" id="lightbox-backdrop"></div>
+    <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Fechar visualização">✕</button>
+    <button type="button" class="lightbox-nav lightbox-prev" id="lightbox-prev" aria-label="Foto anterior">‹</button>
+    <button type="button" class="lightbox-nav lightbox-next" id="lightbox-next" aria-label="Próxima foto">›</button>
+
+    <div class="lightbox-content">
+      <div class="lightbox-media">
+        <img id="lightbox-img" alt="">
+      </div>
+      <aside class="lightbox-sidebar">
+        <div class="lightbox-tag" id="lightbox-category"></div>
+        <h3 class="lightbox-guest" id="lightbox-guest"></h3>
+        <p class="lightbox-date" id="lightbox-date"></p>
+        <blockquote class="lightbox-message" id="lightbox-message"></blockquote>
+
+        <div class="lightbox-actions">
+          <button type="button" class="btn btn-outline btn-sm" id="lightbox-download">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Baixar foto</span>
+          </button>
+          <button type="button" class="btn btn-danger btn-sm hidden" id="lightbox-delete">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+            <span>Remover</span>
+          </button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- MODAL 3: MODO TELÃO / SLIDESHOW AO VIVO -->
+  <!-- ====================================================================== -->
+  <div class="slideshow hidden" id="slideshow" role="dialog" aria-modal="true" aria-label="Modo Telão ao vivo">
+    <div class="slideshow-ambient" id="slideshow-ambient"></div>
+
+    <header class="slideshow-topbar" id="slideshow-topbar">
+      <div class="slideshow-brand">
+        <span class="live-badge"><span class="live-dot"></span> AO VIVO</span>
+        <span class="slideshow-event-name" id="slideshow-event-name">Nosso Grande Dia</span>
+      </div>
+
+      <div class="slideshow-controls">
+        <button type="button" class="ss-btn" id="ss-prev" title="Anterior (←)">‹</button>
+        <button type="button" class="ss-btn" id="ss-playpause" title="Pausar/Retomar (Espaço)">❚❚</button>
+        <button type="button" class="ss-btn" id="ss-next" title="Próxima (→)">›</button>
+        <button type="button" class="ss-btn" id="ss-toggle-qr" title="Mostrar/Ocultar QR Code (Q)">QR</button>
+        <button type="button" class="ss-btn" id="ss-fullscreen" title="Tela cheia (F)">⛶</button>
+        <button type="button" class="ss-btn ss-close" id="ss-exit" title="Sair (Esc)">✕</button>
+      </div>
+    </header>
+
+    <div class="slideshow-stage">
+      <div class="slideshow-photo-wrap">
+        <img id="slideshow-img" alt="Foto no telão" class="slideshow-img">
+      </div>
+
+      <div class="slideshow-caption-panel">
+        <span class="slideshow-category" id="slideshow-category"></span>
+        <blockquote class="slideshow-quote" id="slideshow-quote"></blockquote>
+        <div class="slideshow-author">
+          <span class="slideshow-author-line"></span>
+          <span id="slideshow-author-name"></span>
+        </div>
+        <div class="slideshow-counter" id="slideshow-counter">1 / 1</div>
+      </div>
+    </div>
+
+    <!-- QR Code flutuante para convidados escanearem direto do telão -->
+    <div class="slideshow-qr-card hidden" id="slideshow-qr-card">
+      <canvas id="slideshow-qr-canvas" width="128" height="128"></canvas>
+      <p><strong>Envie sua foto</strong><br>Escaneie para aparecer aqui!</p>
+    </div>
+
+    <div class="slideshow-progress-track">
+      <div class="slideshow-progress-fill" id="slideshow-progress-fill"></div>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- MODAL 4: PAINEL DO ORGANIZADOR -->
+  <!-- ====================================================================== -->
+  <div class="modal-backdrop hidden" id="modal-organizer" role="dialog" aria-modal="true" aria-labelledby="org-modal-title">
+    <div class="modal-card modal-organizer-card">
+      <div class="modal-header">
+        <div>
+          <p class="modal-kicker">Administração do Evento</p>
+          <h2 class="modal-title" id="org-modal-title">Painel do Organizador</h2>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="modal-organizer" aria-label="Fechar">✕</button>
+      </div>
+
+      <nav class="org-tabs" role="tablist">
+        <button type="button" class="org-tab active" data-tab="tab-github" role="tab">1. GitHub</button>
+        <button type="button" class="org-tab" data-tab="tab-qr" role="tab">2. QR Code & PIN</button>
+        <button type="button" class="org-tab" data-tab="tab-theme" role="tab">3. Personalizar</button>
+        <button type="button" class="org-tab" data-tab="tab-moderation" role="tab">4. Moderação</button>
+      </nav>
+
+      <div class="modal-body org-body">
+        <!-- TAB 1: Conexão GitHub -->
+        <section class="org-panel" id="tab-github">
+          <div class="info-callout">
+            <strong>Como funciona (100% Frontend):</strong> as fotos são salvas diretamente na pasta <code>uploads/</code> do repositório usando um <em>Fine-Grained Personal Access Token</em> do GitHub com permissão restrita apenas a este repositório (<code>Contents: Read and write</code>).
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="org-owner">Usuário / Organização GitHub</label>
+              <input type="text" id="org-owner" class="input" placeholder="mariaeduardacostavidal123-creator">
+            </div>
+            <div class="form-group">
+              <label for="org-repo">Nome do Repositório</label>
+              <input type="text" id="org-repo" class="input" placeholder="Mural-de-Fotos-Colaborativo">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="org-branch">Branch</label>
+              <input type="text" id="org-branch" class="input" placeholder="main">
+            </div>
+            <div class="form-group">
+              <label for="org-uploads-path">Pasta das fotos</label>
+              <input type="text" id="org-uploads-path" class="input" placeholder="uploads">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="org-token">GitHub Fine-Grained Token (salvo apenas neste navegador)</label>
+            <div class="input-with-btn">
+              <input type="password" id="org-token" class="input" placeholder="github_pat_..." autocomplete="off">
+              <button type="button" class="btn btn-outline btn-sm" id="btn-toggle-token">Mostrar</button>
+            </div>
+            <p class="field-hint">
+              Crie em <strong>GitHub → Settings → Developer settings → Fine-grained tokens</strong>, selecione apenas este repositório e marque <code>Contents: Read and write</code>.
+            </p>
+          </div>
+
+          <div class="org-actions-row">
+            <button type="button" class="btn btn-primary" id="btn-test-save-github">Salvar & Testar Conexão</button>
+            <button type="button" class="btn btn-ghost" id="btn-clear-token">Desconectar deste navegador</button>
+          </div>
+
+          <div class="status-box hidden" id="github-test-result"></div>
+        </section>
+
+        <!-- TAB 2: QR Code & PIN dos Convidados -->
+        <section class="org-panel hidden" id="tab-qr">
+          <div class="qr-layout">
+            <div class="qr-controls">
+              <h3>Acesso dos Convidados</h3>
+              <p class="muted-small">Escolha como os convidados terão permissão para publicar fotos sem expor seu token no código público do GitHub:</p>
+
+              <div class="form-group">
+                <label for="org-public-url">URL pública do Mural (GitHub Pages)</label>
+                <input type="url" id="org-public-url" class="input" placeholder="https://mariaeduardacostavidal123-creator.github.io/Mural-de-Fotos-Colaborativo/">
+              </div>
+
+              <div class="radio-cards">
+                <label class="radio-card">
+                  <input type="radio" name="qr-mode" value="magic" checked>
+                  <div>
+                    <strong>QR Code Mágico (Sem senha)</strong>
+                    <span>O convidado escaneia na mesa e já pode fotografar e publicar instantaneamente. O token fica apenas no fragmento <code>#convite=</code> do QR Code.</span>
+                  </div>
+                </label>
+
+                <label class="radio-card">
+                  <input type="radio" name="qr-mode" value="pin">
+                  <div>
+                    <strong>QR Code + PIN do Evento</strong>
+                    <span>O token é criptografado com AES-GCM no <code>config.js</code>. Os convidados escaneiam o link limpo e digitam um PIN curto.</span>
+                  </div>
+                </label>
+              </div>
+
+              <div class="pin-setup-box">
+                <label for="org-event-pin">Configurar PIN do Evento (opcional ou para modo PIN)</label>
+                <div class="input-with-btn">
+                  <input type="text" id="org-event-pin" class="input" placeholder="Ex.: 2026" maxlength="24">
+                  <button type="button" class="btn btn-outline btn-sm" id="btn-encrypt-pin">Salvar PIN no GitHub</button>
+                </div>
+                <p class="field-hint" id="pin-encrypt-status">
+                  Ao criptografar, o token protegido é gravado em <code>config.js</code> no repositório (o GitHub não bloqueia tokens criptografados).
+                </p>
+              </div>
+
+              <div class="org-actions-row">
+                <button type="button" class="btn btn-outline btn-sm" id="btn-copy-magic-link">Copiar Link</button>
+                <button type="button" class="btn btn-outline btn-sm" id="btn-download-qr">Baixar QR (PNG)</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-download-table-card">Baixar Cartão de Mesa (PNG)</button>
+              </div>
+            </div>
+
+            <div class="qr-preview-box">
+              <div class="qr-card-frame">
+                <p class="qr-card-kicker" id="qr-preview-subtitle">Mural de Memórias</p>
+                <h4 class="qr-card-title" id="qr-preview-title">Nosso Grande Dia</h4>
+                <div class="qr-canvas-wrap">
+                  <canvas id="org-qr-canvas" width="240" height="240"></canvas>
+                </div>
+                <p class="qr-card-caption" id="qr-preview-caption">Aponte a câmera do celular para compartilhar suas fotos!</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: Personalizar Evento -->
+        <section class="org-panel hidden" id="tab-theme">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="cfg-subtitle">Subtítulo / Chamada</label>
+              <input type="text" id="cfg-subtitle" class="input" placeholder="Mural de Memórias">
+            </div>
+            <div class="form-group">
+              <label for="cfg-title">Título do Evento</label>
+              <input type="text" id="cfg-title" class="input" placeholder="Ana & Lucas">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="cfg-date">Data</label>
+              <input type="text" id="cfg-date" class="input" placeholder="10 de Dezembro de 2026">
+            </div>
+            <div class="form-group">
+              <label for="cfg-location">Local ou Frase curta</label>
+              <input type="text" id="cfg-location" class="input" placeholder="Fazenda Santa Clara • SP">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="cfg-welcome">Mensagem de Boas-vindas</label>
+            <textarea id="cfg-welcome" class="input textarea" rows="2"></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="cfg-categories">Momentos / Categorias (separados por vírgula)</label>
+              <input type="text" id="cfg-categories" class="input" placeholder="Cerimônia, Festa, Família & Amigos, Bastidores">
+            </div>
+            <div class="form-group">
+              <label for="cfg-interval">Intervalo do Modo Telão (segundos)</label>
+              <input type="number" id="cfg-interval" class="input" min="3" max="30" value="7">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Paleta Visual do Evento</label>
+            <div class="theme-swatches" id="theme-swatches">
+              <button type="button" class="swatch" data-theme-choice="champagne">
+                <span class="swatch-colors"><i style="background:#FAF7F2"></i><i style="background:#B68D40"></i><i style="background:#26211D"></i></span>
+                <span>Champagne & Ouro</span>
+              </button>
+              <button type="button" class="swatch" data-theme-choice="olive">
+                <span class="swatch-colors"><i style="background:#F7F6F1"></i><i style="background:#5C6E58"></i><i style="background:#B08D57"></i></span>
+                <span>Olivo & Marfim</span>
+              </button>
+              <button type="button" class="swatch" data-theme-choice="rose">
+                <span class="swatch-colors"><i style="background:#FDF7F6"></i><i style="background:#B86B77"></i><i style="background:#C89B6E"></i></span>
+                <span>Rosé Romântico</span>
+              </button>
+              <button type="button" class="swatch" data-theme-choice="noir">
+                <span class="swatch-colors"><i style="background:#141210"></i><i style="background:#D4AF6A"></i><i style="background:#F5EFE6"></i></span>
+                <span>Noite Dourada</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="org-actions-row">
+            <button type="button" class="btn btn-primary" id="btn-save-config-github">Salvar Personalização no GitHub</button>
+            <button type="button" class="btn btn-outline" id="btn-download-config">Baixar config.js</button>
+          </div>
+          <div class="status-box hidden" id="config-save-result"></div>
+        </section>
+
+        <!-- TAB 4: Moderação -->
+        <section class="org-panel hidden" id="tab-moderation">
+          <div class="mod-header-card">
+            <div>
+              <h3>Moderação do Álbum</h3>
+              <p class="muted-small">Ative o Modo Moderador para exibir botões de exclusão em todas as fotos da galeria, ou gerencie abaixo.</p>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="toggle-moderator-mode">
+              <span class="toggle-slider"></span>
+              <span>Modo Moderador</span>
+            </label>
+          </div>
+
+          <div class="mod-list" id="mod-photo-list">
+            <!-- Lista de fotos para moderação rápida -->
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <!-- Scripts (0 dependências de build — pronto para GitHub Pages!) -->
+  <script src="config.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
