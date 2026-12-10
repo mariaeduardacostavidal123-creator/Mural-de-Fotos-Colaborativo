@@ -1,6 +1,6 @@
 /**
  * Configuração do Mural de Fotos Colaborativo
- * Atualizado pelo Painel do Organizador em 10/12/2026, 14:56:46
+ * Envio direto ativado com token criptografado (AES-GCM)
  */
 window.MURAL_CONFIG = {
   "github": {
@@ -24,7 +24,9 @@ window.MURAL_CONFIG = {
     ]
   },
   "auth": {
-    "encryptedToken": "",
+    "requirePin": false,
+    "encryptedToken": "v1.JQ3tTYGL5HKkRiCB5EeTJA._Bv9JkQm-3D4M6jV.Ufc6sJ8Ttx6d0PDTff1JwNPg3Lwxkrb8l3cFIj3z2DtIQe27sRniCYUcaMLbBYVpak6gmm6ZU1_5YWnayYxoLqMTfmPYQWEun6Se2ItGfNx_LEReBUW6D9XG6hP_K5Ovgl780XJ9hbURoDc98A",
+    "autoKey": "TIqm8bF4OkOksLK_BLOBBJvr",
     "pinHint": "Consulte o cartão na sua mesa"
   },
   "slideshow": {

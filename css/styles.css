@@ -1099,6 +1099,31 @@ body[data-theme="noir"] .cat-pill.active {
   margin-top: 0;
 }
 
+/* Barra compacta de convidado já lembrado no dispositivo */
+.saved-guest-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  border: 1px solid var(--border-strong);
+  font-size: 13.5px;
+}
+
+.saved-guest-text {
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.form-row.single-col {
+  grid-template-columns: 1fr;
+}
+
 /* Dropzone */
 .dropzone {
   border: 1.5px dashed var(--border-strong);

@@ -8,6 +8,7 @@
 const STORAGE_KEYS = {
   token: 'mural_gh_token_v1',
   guestName: 'mural_guest_name_v1',
+  guestCategory: 'mural_guest_category_v1',
   repoOverride: 'mural_repo_override_v1',
   eventOverride: 'mural_event_override_v1'
 };
@@ -195,6 +196,31 @@ export function clearToken() {
   }
 }
 
+/**
+ * Criptografa o token para envio direto sem pedir PIN (gera uma chave aleatória
+ * para evitar texto puro no repositório e desbloqueia automaticamente no navegador).
+ */
+export async function encryptTokenForDirectPost(token) {
+  const randomBytes = crypto.getRandomValues(new Uint8Array(18));
+  const autoKey = bytesToBase64Url(randomBytes);
+  const encryptedToken = await encryptTokenWithPin(token, autoKey);
+  return { encryptedToken, autoKey };
+}
+
+/**
+ * Tenta desbloquear automaticamente o token configurado para envio direto (sem PIN).
+ */
+export async function tryDecryptAutoToken(authCfg) {
+  if (!authCfg || authCfg.requirePin || !authCfg.encryptedToken || !authCfg.autoKey) {
+    return '';
+  }
+  try {
+    return await decryptTokenWithPin(authCfg.encryptedToken, authCfg.autoKey);
+  } catch {
+    return '';
+  }
+}
+
 export function getSavedGuestName() {
   try {
     return localStorage.getItem(STORAGE_KEYS.guestName) || '';
@@ -205,7 +231,30 @@ export function getSavedGuestName() {
 
 export function saveGuestName(name) {
   try {
-    localStorage.setItem(STORAGE_KEYS.guestName, name.trim());
+    const clean = (name || '').trim();
+    if (clean) {
+      localStorage.setItem(STORAGE_KEYS.guestName, clean);
+    } else {
+      localStorage.removeItem(STORAGE_KEYS.guestName);
+    }
+  } catch {
+    // noop
+  }
+}
+
+export function getSavedGuestCategory() {
+  try {
+    return localStorage.getItem(STORAGE_KEYS.guestCategory) || '';
+  } catch {
+    return '';
+  }
+}
+
+export function saveGuestCategory(category) {
+  try {
+    if (category) {
+      localStorage.setItem(STORAGE_KEYS.guestCategory, category);
+    }
   } catch {
     // noop
   }

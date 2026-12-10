@@ -5,8 +5,12 @@ import {
   clearToken,
   getSavedGuestName,
   saveGuestName,
+  getSavedGuestCategory,
+  saveGuestCategory,
   encryptTokenWithPin,
   decryptTokenWithPin,
+  encryptTokenForDirectPost,
+  tryDecryptAutoToken,
   encodeMagicFragment,
   getLocalOverrides,
   saveLocalRepoOverride,
@@ -190,15 +194,18 @@ function renderUploadCategories() {
 function updateAuthBadge() {
   const dot = $('auth-status-dot');
   const text = $('auth-status-text');
-  if (state.token) {
-    dot.classList.add('connected');
+  const savedName = getSavedGuestName();
+
+  dot.classList.add('connected');
+  if (savedName) {
+    text.textContent = `Olá, ${savedName}`;
+  } else if (state.token) {
     text.textContent = 'Pronto para publicar';
-  } else if (state.config.auth && state.config.auth.encryptedToken) {
+  } else if (state.config.auth && state.config.auth.requirePin && state.config.auth.encryptedToken) {
     dot.classList.remove('connected');
     text.textContent = 'Acesso via PIN ou QR Code';
   } else {
-    dot.classList.remove('connected');
-    text.textContent = 'Modo visualização';
+    text.textContent = 'Álbum ao vivo';
   }
 }
 
@@ -375,33 +382,63 @@ function renderGallery() {
 }
 
 // ============================================================================
-// Modal de Envio de Foto (Convidado)
+// Modal de Envio de Foto (Convidado — pronto para postar + memória do nome)
 // ============================================================================
+function syncGuestIdentityUI(forceShowInput = false) {
+  const savedName = getSavedGuestName();
+  const savedCategory = getSavedGuestCategory();
+  const nameInput = $('input-guest-name');
+  const nameWrap = $('guest-name-field-wrap');
+  const identityRow = $('upload-identity-row');
+  const savedBar = $('saved-guest-bar');
+  const savedDisplay = $('saved-guest-display');
+  const categorySelect = $('input-category');
+
+  if (savedCategory && Array.from(categorySelect.options).some((o) => o.value === savedCategory)) {
+    categorySelect.value = savedCategory;
+  }
+
+  if (savedName && !forceShowInput) {
+    nameInput.value = savedName;
+    savedDisplay.textContent = savedName;
+    savedBar.classList.remove('hidden');
+    nameWrap.classList.add('hidden');
+    identityRow.classList.add('single-col');
+  } else {
+    if (savedName && !nameInput.value) {
+      nameInput.value = savedName;
+    }
+    savedBar.classList.add('hidden');
+    nameWrap.classList.remove('hidden');
+    identityRow.classList.remove('single-col');
+  }
+}
+
 function openUploadModal() {
   const modal = $('modal-upload');
   modal.classList.remove('hidden');
   document.body.style.overflow = 'hidden';
 
   $('upload-pin-gate').classList.add('hidden');
-  $('upload-no-auth').classList.add('hidden');
   $('form-upload').classList.add('hidden');
   $('upload-error').classList.add('hidden');
   $('pin-error').classList.add('hidden');
 
-  if (state.token) {
-    $('form-upload').classList.remove('hidden');
-    const savedName = getSavedGuestName();
-    if (savedName && !$('input-guest-name').value) {
-      $('input-guest-name').value = savedName;
-    }
-  } else if (state.config.auth && state.config.auth.encryptedToken) {
+  const needsPin =
+    !state.token &&
+    state.config.auth &&
+    state.config.auth.requirePin === true &&
+    Boolean(state.config.auth.encryptedToken);
+
+  if (needsPin) {
     $('upload-pin-gate').classList.remove('hidden');
     if (state.config.auth.pinHint) {
       $('pin-gate-desc').textContent = `Digite o PIN do evento (${state.config.auth.pinHint}) ou escaneie o QR Code na sua mesa.`;
     }
     setTimeout(() => $('input-event-pin').focus(), 80);
   } else {
-    $('upload-no-auth').classList.remove('hidden');
+    $('form-upload').classList.remove('hidden');
+    syncGuestIdentityUI(false);
   }
 }
 
@@ -479,17 +516,31 @@ async function handleUploadSubmit(e) {
   e.preventDefault();
   if (!state.selectedProcessedImage) return;
 
-  const guestName = $('input-guest-name').value.trim();
+  const guestName = ($('input-guest-name').value || getSavedGuestName() || '').trim();
   const message = $('input-message').value.trim();
   const category = $('input-category').value;
 
   if (!guestName) {
+    syncGuestIdentityUI(true);
     $('upload-error').textContent = 'Por favor, informe o seu nome.';
     $('upload-error').classList.remove('hidden');
+    $('input-guest-name').focus();
     return;
   }
 
   saveGuestName(guestName);
+  saveGuestCategory(category);
+  updateAuthBadge();
+
+  if (!state.token) {
+    state.token = await tryDecryptAutoToken(state.config.auth);
+  }
+  if (!state.token) {
+    $('upload-error').textContent =
+      'O envio ainda não foi conectado ao repositório. Peça ao organizador para ativar o envio direto.';
+    $('upload-error').classList.remove('hidden');
+    return;
+  }
 
   const submitBtn = $('btn-submit-photo');
   const progressBox = $('upload-progress');
@@ -874,6 +925,40 @@ async function handleTestAndSaveGitHub() {
   }
 }
 
+async function handleEnableDirectPost() {
+  const statusEl = $('direct-post-status');
+  const btn = $('btn-enable-direct-post');
+
+  if (!state.token) {
+    showToast('Conecte seu token do GitHub na aba 1 primeiro.', true);
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'Ativando envio direto...';
+
+  try {
+    const { encryptedToken, autoKey } = await encryptTokenForDirectPost(state.token);
+    state.config.auth = {
+      ...state.config.auth,
+      requirePin: false,
+      encryptedToken,
+      autoKey
+    };
+    await saveConfigToGitHub(state.config.github, state.token, state.config);
+    statusEl.innerHTML =
+      '✅ <strong>Envio direto ativado no GitHub!</strong> Qualquer convidado que abrir o link do mural já pode publicar fotos direto sem precisar de senha ou configuração.';
+    showToast('✨ Envio direto para todos os convidados ativado!');
+    refreshQrPreview();
+  } catch (err) {
+    statusEl.textContent = `❌ ${err.message}`;
+    showToast(err.message, true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '✨ Ativar Envio Direto para Todos no GitHub';
+  }
+}
+
 async function handleEncryptAndSavePin() {
   const pin = $('org-event-pin').value.trim();
   const statusEl = $('pin-encrypt-status');
@@ -893,7 +978,12 @@ async function handleEncryptAndSavePin() {
 
   try {
     const encrypted = await encryptTokenWithPin(state.token, pin);
-    state.config.auth.encryptedToken = encrypted;
+    state.config.auth = {
+      ...state.config.auth,
+      requirePin: true,
+      encryptedToken: encrypted,
+      autoKey: ''
+    };
     await saveConfigToGitHub(state.config.github, state.token, state.config);
     statusEl.innerHTML = `✅ <strong>PIN configurado e salvo em config.js no GitHub!</strong> Os convidados já podem desbloquear o envio digitando <code>${escapeHtml(pin)}</code>.`;
     showToast('🔐 PIN criptografado e salvo no repositório!');
@@ -1053,16 +1143,46 @@ function bindEvents() {
     $(id).addEventListener('click', openSlideshow);
   });
 
-  // Abrir Painel do Organizador
-  $('btn-organizer').addEventListener('click', () => openOrganizerModal('tab-github'));
-  $('btn-setup-empty').addEventListener('click', () => openOrganizerModal('tab-github'));
-  $('btn-open-organizer-from-pin').addEventListener('click', () => {
-    closeModal('modal-upload');
-    openOrganizerModal('tab-github');
+  // Acesso discreto ao Painel do Organizador: 5 cliques rápidos no símbolo ✦ ou URL #admin
+  let adminTapCount = 0;
+  let adminTapReset = null;
+  const monogram = document.querySelector('.brand-monogram');
+  if (monogram) {
+    monogram.addEventListener('click', (e) => {
+      adminTapCount++;
+      clearTimeout(adminTapReset);
+      adminTapReset = setTimeout(() => { adminTapCount = 0; }, 1600);
+      if (adminTapCount >= 5) {
+        e.preventDefault();
+        adminTapCount = 0;
+        openOrganizerModal('tab-github');
+      }
+    });
+  }
+
+  window.addEventListener('hashchange', () => {
+    if (window.location.hash === '#admin') {
+      openOrganizerModal('tab-github');
+    }
   });
-  $('btn-open-organizer-from-noauth').addEventListener('click', () => {
-    closeModal('modal-upload');
-    openOrganizerModal('tab-github');
+
+  // Memória automática do nome e categoria do convidado no dispositivo
+  $('btn-edit-guest-name').addEventListener('click', () => {
+    syncGuestIdentityUI(true);
+    $('input-guest-name').focus();
+    $('input-guest-name').select();
+  });
+
+  $('input-guest-name').addEventListener('input', (e) => {
+    const val = e.target.value.trim();
+    if (val) {
+      saveGuestName(val);
+      updateAuthBadge();
+    }
+  });
+
+  $('input-category').addEventListener('change', (e) => {
+    saveGuestCategory(e.target.value);
   });
 
   // Fechar modais
@@ -1233,6 +1353,7 @@ function bindEvents() {
   });
   $('org-public-url').addEventListener('input', refreshQrPreview);
   $('org-event-pin').addEventListener('input', refreshQrPreview);
+  $('btn-enable-direct-post').addEventListener('click', handleEnableDirectPost);
   $('btn-encrypt-pin').addEventListener('click', handleEncryptAndSavePin);
 
   $('btn-copy-magic-link').addEventListener('click', async () => {
@@ -1301,10 +1422,18 @@ function bindEvents() {
 // ============================================================================
 // Boot
 // ============================================================================
-function init() {
+async function init() {
   const hashResult = consumeMagicHashFromUrl();
   if (hashResult.unlocked) {
     state.token = getSavedToken();
+  }
+
+  // Se o mural estiver configurado para envio direto (sem PIN), desbloqueia automaticamente
+  if (!state.token) {
+    const autoToken = await tryDecryptAutoToken(state.config.auth);
+    if (autoToken) {
+      state.token = autoToken;
+    }
   }
 
   applyEventBranding();
